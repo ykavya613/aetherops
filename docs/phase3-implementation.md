@@ -17,10 +17,14 @@
 
 ## Phase 1/2 pending items resolved
 
-- Env/Groq: still **no local key** (screenshot key is masked; no
-  `.env` exists). Live Groq remains *pending* — owner action: copy
-  `.env.example` → `.env`, insert key in `aetherops\.env`, run
-  `python -m scripts.test_groq`. Nothing was guessed/requested in chat.
+- Env/Groq: owner placed a key in `aetherops\.env`; **live Groq
+  verified** (`test_groq` → `'OK'`; live baseline HTTP 200). Live
+  debugging fixed three real issues: ping token budget (8→64),
+  analysis budget (2048→4096, output was truncating), and tolerant
+  parsing (`uncertainty` may be a string; model-claimed evidence
+  can no longer fail validation). ⚠️ The owner pasted the key in
+  chat once — it must be **revoked/rotated** in the Groq console and
+  replaced only inside `.env` (never in chat/code).
 - Hindsight live: pending OSS (Docker present, ~302 GB free, **no image
   pulled** — needs explicit team approval). Adapter signatures verified
   against installed hindsight-client 1.3.2.
@@ -68,9 +72,9 @@ cd ..\frontend; npm run build
 - **Verified live over HTTP:** only the no-key/disabled paths
   (503 baseline, 409 memory, 201 outcome, memory/history reads) on an
   isolated DB.
-- **Pending externals:** live Groq inference; live Hindsight
-  retain→recall→restart→recall; ingestion of the 16 into a real bank.
-  Phase 3 is therefore **not** claimed fully integrated.
+- **Pending externals:** live Hindsight retain→recall→restart→recall;
+  ingestion of the 16 into a real bank; live memory-mode analysis.
+  Phase 3 is therefore **not** claimed fully integrated (Groq side now is).
 
 ## Phase 4 readiness
 

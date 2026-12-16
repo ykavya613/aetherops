@@ -31,11 +31,11 @@ comparison in outcome submission (SQLite tz stripping) → `ensure_utc`.
 
 | Check | Result |
 |---|---|
-| `scripts.test_groq` | exit 2 “not configured” — **pending** (no local key; screenshot key masked) |
+| `scripts.test_groq` | ✅ **LIVE VERIFIED** (after owner placed key in `.env`): reply `'OK'`, model `openai/gpt-oss-120b`. Two live-discovered fixes: ping budget 8→64 tokens (reasoning model returned empty at 8); analysis tolerant to `uncertainty` as string + 4096-token budget (was truncated/schema-failing at 2048) |
 | `scripts.seed_memory` (disabled) | exit 2 — 16 eligible, skipped, none marked retained ✅ |
 | `scripts.seed` (dev DB) | 116 skipped, counts unchanged ✅ |
 | Live HTTP (isolated temp DB): `/health`, analyze baseline→503, analyze memory→409, outcome POST→201 `not_requested/closed`, `/memory`, `/analyses` | ✅ all as designed |
-| Real Groq analysis (baseline or memory) | ⏳ pending key |
+| Real Groq baseline analysis over HTTP (isolated DB) | ✅ **200**: `ANA-8C0BDAEB`, 3 hypotheses, impact 3 tickets/3 accounts, latency 4541 ms. Memory-mode live analysis still needs Hindsight |
 | Real Hindsight retain/recall/restart persistence | ⏳ pending OSS + approval to pull image |
 | `npm run build` | ✅ |
 

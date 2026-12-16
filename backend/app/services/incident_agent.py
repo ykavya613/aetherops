@@ -214,7 +214,8 @@ def analyze_incident(session: Session, incident: Incident, *, use_memory: bool, 
     prompt = _build_prompt(incident=incident, impact=impact, evidence=evidence, mode=mode)
     started = time.perf_counter()
     try:
-        raw = deps.llm_service.complete(prompt, system=SYSTEM_PROMPT, max_tokens=2048, temperature=0.2)
+        # 4096: live gpt-oss-120b output was truncated at 2048 tokens.
+        raw = deps.llm_service.complete(prompt, system=SYSTEM_PROMPT, max_tokens=4096, temperature=0.2)
     except Exception as exc:  # noqa: BLE001 - mapped to safe kinds above
         raise _classify_provider_error(exc) from exc
     latency_ms = int((time.perf_counter() - started) * 1000)

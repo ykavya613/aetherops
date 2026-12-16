@@ -61,7 +61,8 @@ class LLMService:
 
     def ping(self) -> str:
         """Smoke test: tiny completion proving key + model work."""
-        return self.complete("Reply with exactly: OK", max_tokens=8, temperature=0)
+        # Reasoning models may spend the whole budget before visible text.
+        return self.complete("Reply with exactly: OK", max_tokens=64, temperature=0)
 
     def status(self) -> dict[str, Any]:
         return {
