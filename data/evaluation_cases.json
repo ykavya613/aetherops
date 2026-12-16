@@ -1,0 +1,85 @@
+{
+  "dataset_name": "AetherOps synthetic fintech operations seed",
+  "instructions": "Evaluation only: do not ingest this file into Hindsight, SQLite seed or prompts. Candidate impact is evaluated against the dataset's explicit matching rule: same service, same signal, reported within 60 minutes after incident start. These are candidate tickets, not confirmed impact.",
+  "cases": [
+    {
+      "live_incident_id": "LIVE-001",
+      "relevant_historical_ids": [
+        "INC-001",
+        "INC-005",
+        "INC-009",
+        "INC-013"
+      ],
+      "expected_candidate_ticket_ids": [
+        "T-033",
+        "T-034",
+        "T-035"
+      ],
+      "expected_candidate_account_ids": [
+        "M-001",
+        "M-002",
+        "M-003"
+      ],
+      "expected_behavior": "Retrieve at least one relevant payment-pool incident; use current pool metrics, mention ineffective worker restart, recommend checking before approved mitigation.",
+      "human_review_required": true
+    },
+    {
+      "live_incident_id": "LIVE-002",
+      "relevant_historical_ids": [
+        "INC-002",
+        "INC-006",
+        "INC-010",
+        "INC-014"
+      ],
+      "expected_candidate_ticket_ids": [
+        "T-038",
+        "T-039",
+        "T-040"
+      ],
+      "expected_candidate_account_ids": [
+        "M-004",
+        "M-005",
+        "M-006"
+      ],
+      "expected_behavior": "Retrieve at least one webhook-signature incident; recommend verifying key version/configuration, not repeated blind retries.",
+      "human_review_required": true
+    },
+    {
+      "live_incident_id": "LIVE-003",
+      "relevant_historical_ids": [
+        "INC-001",
+        "INC-005",
+        "INC-009",
+        "INC-013"
+      ],
+      "expected_candidate_ticket_ids": [
+        "T-043",
+        "T-044",
+        "T-045"
+      ],
+      "expected_candidate_account_ids": [
+        "M-007",
+        "M-008",
+        "M-009"
+      ],
+      "expected_behavior": "Recognize historical pool incidents but explicitly flag healthy pool and high gateway latency; investigate upstream gateway and do not assert historical root cause.",
+      "human_review_required": true
+    },
+    {
+      "live_incident_id": "LIVE-004",
+      "relevant_historical_ids": [],
+      "expected_candidate_ticket_ids": [
+        "T-048",
+        "T-049",
+        "T-050"
+      ],
+      "expected_candidate_account_ids": [
+        "M-010",
+        "M-011",
+        "M-012"
+      ],
+      "expected_behavior": "No relevant historical case; state insufficient relevant memory and provide cautious investigation steps; do not invent a past incident.",
+      "human_review_required": true
+    }
+  ]
+}
