@@ -74,6 +74,7 @@ REQUIRED_TABLES = {
     "decisions",
     "outcomes",
     "memory_retentions",
+    "incident_analyses",
 }
 
 

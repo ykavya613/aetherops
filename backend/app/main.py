@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.accounts import router as accounts_router
+from app.api.analysis import router as analysis_router
 from app.api.dashboard import router as dashboard_router
 from app.api.health import router as health_router
 from app.api.incidents import router as incidents_router
@@ -47,6 +48,7 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(incidents_router)
+    app.include_router(analysis_router)
     app.include_router(accounts_router)
     app.include_router(tickets_router)
     app.include_router(dashboard_router)

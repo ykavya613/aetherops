@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     # Groq (LLM). Empty by default -> health reports "not_configured".
     groq_api_key: str | None = None
     groq_model: str = "openai/gpt-oss-120b"
+    groq_timeout_seconds: float = 30.0
 
     # Hindsight (official OSS service, when available).
     # MEMORY_MODE: "disabled" (default, explicit no-op) or "hindsight".

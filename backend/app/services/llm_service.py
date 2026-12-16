@@ -32,7 +32,10 @@ class LLMService:
                 )
             from groq import Groq
 
-            self._client = Groq(api_key=self.settings.groq_api_key)
+            self._client = Groq(
+                api_key=self.settings.groq_api_key,
+                timeout=float(getattr(self.settings, "groq_timeout_seconds", 30.0)),
+            )
         return self._client
 
     def complete(

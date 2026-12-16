@@ -98,6 +98,93 @@ export interface DashboardSummary {
   verified_outcomes: number
 }
 
+// --- Phase 3: AI analysis & memory (mirror of backend/app/schemas/analysis.py) ---
+
+export interface Hypothesis {
+  description: string
+  supporting_observations: string[]
+  contradictory_observations: string[]
+  suggested_verification_checks: string[]
+  supporting_incident_ids: string[]
+}
+
+export interface RecommendedAction {
+  action: string
+  reason: string
+  relevant_evidence: string[]
+  requires_human_approval: boolean
+}
+
+export interface EvidenceReference {
+  incident_id: string
+  memory_text: string
+  historical_root_cause: string | null
+  historical_outcome: string | null
+  relevance: string
+}
+
+export interface IncidentAnalysis {
+  incident_id: string
+  analysis_id: string
+  mode: 'baseline' | 'memory'
+  model: string
+  summary: string
+  hypotheses: Hypothesis[]
+  investigation_steps: string[]
+  avoid_repeating: string[]
+  candidate_impact: CandidateImpact
+  recommended_actions: RecommendedAction[]
+  evidence: EvidenceReference[]
+  uncertainty: string[]
+  requires_human_approval: boolean
+  memory_status: string // not_used | ok | empty
+  latency_ms: number
+  generated_at: string
+}
+
+export interface AnalysisRequest {
+  use_memory: boolean
+}
+
+export type RetentionStatus = 'not_requested' | 'pending' | 'retained' | 'failed'
+
+export interface RetentionRecord {
+  retention_id: string
+  incident_id: string | null
+  outcome_id: string | null
+  bank_id: string
+  retention_key: string
+  status: RetentionStatus | string
+  attempt_count: number
+  last_error: string | null
+  created_at: string
+  updated_at: string
+  retained_at: string | null
+}
+
+export interface MemoryStatus {
+  incident_id: string
+  memory_mode: string
+  memory_enabled: boolean
+  memory_status: string
+  last_retrieved_evidence: EvidenceReference[]
+  retention_records: RetentionRecord[]
+}
+
+export interface VerifiedOutcomeRequest {
+  action_taken: string
+  effectiveness: 'worked' | 'failed' | 'partial'
+  confirmed_root_cause: string
+  verification: string
+  human_approval: boolean
+  decision_action: string
+  decision_reason?: string | null
+  resolution_minutes?: number | null
+  lesson?: string | null
+  verified_at?: string | null
+  close_incident?: boolean
+}
+
 export interface IncidentCreateRequest {
   title: string
   service: string

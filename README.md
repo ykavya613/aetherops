@@ -431,3 +431,44 @@ cd ..\frontend; npm install; npm run dev
 
 See `docs/phase2-implementation.md` for the audit, setup, git
 connection steps, limitations, and Phase 3 readiness checklist.
+
+---
+
+## Phase 3 implementation (AI agent & persistent memory intelligence)
+
+GitHub sync (completed first): remote history preserved, Phase 1+2
+committed as `d3c9612` and pushed to branch **`phase2-data-layer`**
+(https://github.com/ykavya613/aetherops/tree/phase2-data-layer);
+`main` untouched, no secrets uploaded. Phase 3 is committed locally
+on `phase3-ai-memory-intelligence` and intentionally **not pushed**.
+
+Phase 3 adds the deterministic backend AI workflow — SQLite remains
+authoritative, Hindsight is the semantic memory layer, Groq reasons:
+
+- **Analysis**: `POST /api/incidents/{id}/analyze` with
+  `{"use_memory": false|true}`. Baseline uses only current evidence +
+  candidate impact; memory mode adds Hindsight recall whose references
+  are **validated server-side against SQLite** (closed +
+  human-verified only; fabricated IDs stripped). Structured Pydantic
+  output, uncertainty, latency, persisted history
+  (`GET /analyses`, `/analysis-comparison`). Disabled/unreachable
+  memory → explicit 409, never a silently downgraded report.
+- **Verified outcomes**: `POST /api/incidents/{id}/outcomes` requires
+  verification evidence + explicit human approval; decision+outcome+
+  incident update+retention tracking commit in one SQLite transaction
+  *before* any Hindsight call, so failures never lose outcomes.
+  `GET /{id}/memory` and `POST /{id}/retentions/{id}/retry` expose the
+  lifecycle (`not_requested|pending|retained|failed`).
+- **Historical ingestion**: `python -m scripts.seed_memory` retains
+  only the 16 eligible verified experiences (stable document/retention
+  keys, recall-verifiable); disabled mode skips explicitly.
+
+**Honest verification status:** 66 offline tests pass (41 prior + 25
+new; live tests skipped), frontend build passes, live HTTP verified
+for no-key/disabled paths. **Live Groq is pending** (no key configured
+locally — insert yours into `.env`, never share it) and **live
+Hindsight is pending** (OSS image not pulled pending team approval).
+Phase 3 is implemented and offline-tested, *not* yet live-integrated.
+Details: `docs/phase3-implementation.md`, `docs/ai-agent-architecture.md`,
+`docs/hindsight-integration.md`, `docs/phase3-api-contract.md`,
+`docs/phase3-test-results.md`.
