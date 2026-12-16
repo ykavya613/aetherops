@@ -89,9 +89,22 @@ def _parse_json(raw: str) -> dict:
     return parsed
 
 
-def validate_recalled_evidence(session: Session, recalled_items) -> tuple[list[EvidenceReference], int]:
+def _has_verified_outcome(incident: Incident) -> bool:
+    """A verified outcome whose linked decision (if any) was human-approved."""
+    for outcome in incident.outcomes:
+        if not outcome.verification:
+            continue
+        if outcome.decision is not None and outcome.decision.approval != "human_approved":
+            continue
+        return True
+    return False
+
+
+def validate_recalled_evidence(session: Session, recalled_items, current_incident: Incident | None = None) -> tuple[list[EvidenceReference], int]:
     """Keep only references to closed, human_verified incidents that exist
-    in SQLite and appear in the retrieved text. Returns (evidence, discarded)."""
+    in SQLite, carry a verified outcome with an approved decision, appear
+    in the retrieved text, and are relevant to the current incident
+    (shared service or signal). Returns (evidence, discarded)."""
     evidence: list[EvidenceReference] = []
     seen: set[str] = set()
     discarded = 0
@@ -104,8 +117,12 @@ def validate_recalled_evidence(session: Session, recalled_items) -> tuple[list[E
                 incident is None
                 or incident.status != "closed"
                 or incident.root_cause_status != "human_verified"
+                or not _has_verified_outcome(incident)
             ):
                 continue
+            if current_incident is not None and incident.incident_id != current_incident.incident_id:
+                if incident.service != current_incident.service and incident.signal != current_incident.signal:
+                    continue  # not relevant to this incident
             valid_for_item = True
             if incident_id in seen:
                 continue
@@ -198,7 +215,7 @@ def analyze_incident(session: Session, incident: Incident, *, use_memory: bool, 
                 f"Memory-assisted analysis could not run: Hindsight recall failed ({recall.status}). "
                 "Request baseline analysis with use_memory=false.",
             )
-        evidence, discarded = validate_recalled_evidence(session, recall.results)
+        evidence, discarded = validate_recalled_evidence(session, recall.results, incident)
         memory_status = "ok" if evidence else "empty"
         if not evidence:
             uncertainty_extra.append(
@@ -213,24 +230,63 @@ def analyze_incident(session: Session, incident: Incident, *, use_memory: bool, 
 
     prompt = _build_prompt(incident=incident, impact=impact, evidence=evidence, mode=mode)
     started = time.perf_counter()
-    try:
-        # 4096: live gpt-oss-120b output was truncated at 2048 tokens.
-        raw = deps.llm_service.complete(prompt, system=SYSTEM_PROMPT, max_tokens=4096, temperature=0.2)
-    except Exception as exc:  # noqa: BLE001 - mapped to safe kinds above
-        raise _classify_provider_error(exc) from exc
+    report: LLMReport | None = None
+    last_exc: Exception | None = None
+    # Bounded: at most ONE retry, only for malformed/schema-invalid JSON
+    # (live output varies run-to-run). Provider errors are never retried here.
+    for attempt in range(2):
+        retry_note = (
+            "\nIMPORTANT: Your previous reply was not valid JSON matching the schema. "
+            "Reply with ONLY a JSON object with exactly these keys: summary (string), "
+            "hypotheses (array), investigation_steps (array of strings), avoid_repeating "
+            "(array of strings), recommended_actions (array), uncertainty (array of strings), "
+            "evidence (array). No markdown, no extra text."
+            if attempt else ""
+        )
+        try:
+            # 4096: live gpt-oss-120b output was truncated at 2048 tokens.
+            raw = deps.llm_service.complete(
+                prompt + retry_note, system=SYSTEM_PROMPT, max_tokens=4096, temperature=0.2
+            )
+        except Exception as exc:  # noqa: BLE001 - mapped to safe kinds above
+            raise _classify_provider_error(exc) from exc
+        try:
+            parsed = _parse_json(raw)
+            # Server replaces model evidence with validated references;
+            # drop whatever shape the model returned for it.
+            parsed.pop("evidence", None)
+            report = LLMReport.model_validate(parsed)
+            break
+        except (AnalysisError, ValidationError) as exc:
+            last_exc = exc
+            continue
     latency_ms = int((time.perf_counter() - started) * 1000)
-
-    try:
-        report = LLMReport.model_validate(_parse_json(raw))
-    except ValidationError as exc:
-        raise AnalysisError("bad_response", "Groq response did not match the required schema.") from exc
+    if report is None:
+        raise AnalysisError(
+            "bad_response", "Groq response did not match the required schema."
+        ) from last_exc
 
     valid_ids = {e.incident_id for e in evidence}
+
+    def _strip_fabricated(text: str) -> str:
+        return _INCIDENT_ID_RE.sub(
+            lambda m: m.group(0) if m.group(0) in valid_ids else "[unverified reference removed]",
+            text,
+        )
+
     hypotheses: list[Hypothesis] = []
     for h in report.hypotheses:
         hypotheses.append(h.model_copy(update={
-            "supporting_incident_ids": [i for i in h.supporting_incident_ids if i in valid_ids]
+            "supporting_incident_ids": [i for i in h.supporting_incident_ids if i in valid_ids],
+            "supporting_observations": [_strip_fabricated(o) for o in h.supporting_observations],
+            "contradictory_observations": [_strip_fabricated(o) for o in h.contradictory_observations],
         }))
+    recommended_actions = [
+        a.model_copy(update={
+            "relevant_evidence": [_strip_fabricated(e) for e in a.relevant_evidence]
+        })
+        for a in report.recommended_actions
+    ]
 
     uncertainty = list(report.uncertainty) + uncertainty_extra
     response = {
@@ -243,7 +299,7 @@ def analyze_incident(session: Session, incident: Incident, *, use_memory: bool, 
         "investigation_steps": report.investigation_steps,
         "avoid_repeating": report.avoid_repeating,
         "candidate_impact": impact,
-        "recommended_actions": [a.model_dump() for a in report.recommended_actions],
+        "recommended_actions": [a.model_dump() for a in recommended_actions],
         # Server-validated evidence only — never the model's claimed text.
         "evidence": [e.model_dump() for e in evidence],
         "uncertainty": uncertainty,

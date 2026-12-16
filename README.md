@@ -472,3 +472,51 @@ Phase 3 is implemented and offline-tested, *not* yet live-integrated.
 Details: `docs/phase3-implementation.md`, `docs/ai-agent-architecture.md`,
 `docs/hindsight-integration.md`, `docs/phase3-api-contract.md`,
 `docs/phase3-test-results.md`.
+
+---
+
+## Phase 4 implementation (frontend & end-to-end integration)
+
+GitHub: Phase 2 merged to `main` (PR #1); **`phase3-ai-memory-intelligence`
+pushed** (`021e336`). Phase 4 is committed locally on
+`phase4-frontend-integration` (not pushed yet).
+
+The React app is now the full workspace (no dashboard mock data — every
+number comes from the API): Overview dashboard (live summary, severity &
+open/closed bars, active incidents, Groq/Memory/DB readiness), Incidents
+(URL search/filter/pagination) + validated Create form, and an incident
+workspace with tabs — Overview (decisions/outcomes), **AI Analysis**
+(baseline vs memory-assisted side-by-side comparison from real reports,
+409/error states explained, never a silent downgrade), **Customer Impact**
+(candidate tickets/accounts + disclaimer), **Memory Evidence** (validated
+references, retention states + retry), Analysis History, and **Record
+Outcome** (evidence + explicit, never-preselected human approval) — plus
+Learning History (verified outcomes across closed incidents), account
+detail, and a System Status page with actionable setup guidance.
+Light enterprise theme, responsive (verified at 390px via CDP emulation),
+keyboard-accessible controls with visible focus states.
+
+Phase 3 audit fixes included: evidence must now have a verified outcome
+with an approved decision **and** be relevant (shared service/signal);
+fabricated references are stripped from observations and action evidence
+too; one bounded retry for malformed model JSON. Live-integration bugs
+found via real screenshots and fixed: CORS for both `localhost` and
+`127.0.0.1` origins, API base on `127.0.0.1` (IPv4), a badge crash,
+and mobile overflow.
+
+**Verification:** backend 68 tests pass (3 live skipped), frontend
+5 Vitest tests pass, `npm run build` passes, live HTTP checks pass
+(dashboard/create/impact/baseline-with-real-Groq/outcome/memory/history),
+and real Chrome screenshots are in `docs/screenshots/`. **Live
+Hindsight remains pending** team approval to pull the OSS image;
+the UI handles disabled memory honestly throughout.
+
+Run it:
+```powershell
+Copy-Item .env.example .env   # backend: set GROQ_API_KEY yourself; MEMORY_MODE=disabled default
+cd backend; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt
+python -m scripts.seed; uvicorn app.main:app --reload --port 8000
+cd ..\frontend; npm install; npm run dev   # http://127.0.0.1:5173
+```
+Details: `docs/phase4-implementation.md`, `docs/frontend-architecture.md`,
+`docs/user-workflow.md`, `docs/phase4-test-results.md`.

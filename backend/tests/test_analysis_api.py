@@ -219,9 +219,37 @@ def test_malformed_json_and_schema_502(client, fake_llm):
     assert _analyze(client, "LIVE-001", False).status_code == 502
 
 
+def test_flaky_malformed_then_valid_succeeds_on_bounded_retry(client, fake_llm):
+    calls = {"n": 0}
+
+    def responder(prompt):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return "not json"
+        return FakeLLM()._default(prompt)
+
+    llm = fake_llm(client, FakeLLM(responder=responder))
+    resp = _analyze(client, "LIVE-001", False)
+    assert resp.status_code == 200, resp.text
+    assert calls["n"] == 2
+    assert "IMPORTANT" in llm.prompts[1]
+
+
 def test_analyze_missing_incident_404(client, fake_llm):
     fake_llm(client, FakeLLM())
     assert _analyze(client, "NOPE", False).status_code == 404
+
+
+def test_irrelevant_historical_evidence_discarded(client, fake_llm):
+    # INC-002 is merchant-webhooks/SIGNATURE_MISMATCH; LIVE-001 is
+    # payment-api/AUTH_TIMEOUT -> verified but irrelevant, must be dropped.
+    fake_llm(client, FakeLLM())
+    text = ("[INC-002] Human-verified incident experience.\nOutcome: O-002\n"
+            "Confirmed root cause (human verified): stale signing-key version")
+    client.app.state.memory_service = FakeMemory(results=[RetainedMemory(text=text)])
+    body = _analyze(client, "LIVE-001", True).json()
+    assert body["evidence"] == []
+    assert any("discarded" in u for u in body["uncertainty"])
 
 
 def test_failed_analysis_not_persisted(client, fake_llm):

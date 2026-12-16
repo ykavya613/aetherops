@@ -62,7 +62,8 @@ class Settings(BaseSettings):
     # App
     app_name: str = "AetherOps"
     app_env: str = "development"
-    frontend_origin: str = "http://localhost:5173"
+    # Both spellings: browsers treat localhost and 127.0.0.1 as different origins.
+    frontend_origin: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Groq (LLM). Empty by default -> health reports "not_configured".
     groq_api_key: str | None = None
