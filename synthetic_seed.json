@@ -1,0 +1,1520 @@
+{
+  "dataset_name": "AetherOps synthetic fintech operations seed",
+  "schema_version": "1.0",
+  "organization": "DemoPay Lab (fictional)",
+  "synthetic": true,
+  "time_zone": "UTC",
+  "instructions": "Import all records to the application database. Retain only human-verified closed incidents and linked decisions/outcomes in the historical Hindsight bank. Do not retain live cases, unlinked distractor tickets, or evaluation answer key before baseline testing.",
+  "accounts": [
+    {
+      "account_id": "M-001",
+      "name": "LotusCart Demo",
+      "segment": "SMB",
+      "region": "Telangana"
+    },
+    {
+      "account_id": "M-002",
+      "name": "BluePeak Retail Demo",
+      "segment": "Enterprise",
+      "region": "Maharashtra"
+    },
+    {
+      "account_id": "M-003",
+      "name": "NilaMart Demo",
+      "segment": "SMB",
+      "region": "Tamil Nadu"
+    },
+    {
+      "account_id": "M-004",
+      "name": "RiverMint Stores Demo",
+      "segment": "Mid-market",
+      "region": "Karnataka"
+    },
+    {
+      "account_id": "M-005",
+      "name": "Amber Basket Demo",
+      "segment": "SMB",
+      "region": "Delhi"
+    },
+    {
+      "account_id": "M-006",
+      "name": "CoralDesk Demo",
+      "segment": "Enterprise",
+      "region": "Telangana"
+    },
+    {
+      "account_id": "M-007",
+      "name": "Saffron Goods Demo",
+      "segment": "Mid-market",
+      "region": "Gujarat"
+    },
+    {
+      "account_id": "M-008",
+      "name": "PineLeaf Commerce Demo",
+      "segment": "SMB",
+      "region": "Kerala"
+    },
+    {
+      "account_id": "M-009",
+      "name": "CloudNest Bazaar Demo",
+      "segment": "Mid-market",
+      "region": "Rajasthan"
+    },
+    {
+      "account_id": "M-010",
+      "name": "Violet Lane Demo",
+      "segment": "SMB",
+      "region": "Andhra Pradesh"
+    },
+    {
+      "account_id": "M-011",
+      "name": "MapleCart Demo",
+      "segment": "Enterprise",
+      "region": "Karnataka"
+    },
+    {
+      "account_id": "M-012",
+      "name": "Sunfield Retail Demo",
+      "segment": "SMB",
+      "region": "Odisha"
+    }
+  ],
+  "incidents": [
+    {
+      "incident_id": "INC-001",
+      "started_at": "2026-10-01T08:00:00Z",
+      "ended_at": "2026-10-01T08:25:00Z",
+      "status": "closed",
+      "service": "payment-api",
+      "severity": "SEV-2",
+      "title": "Checkout authorization requests timing out (historical case 1)",
+      "signal": "AUTH_TIMEOUT",
+      "observed_log": "WARN payment-api: upstream connection acquisition timed out",
+      "observed_metrics": {
+        "db_pool_utilization_pct": 96
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Application database connection pool exhausted after traffic surge",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Check connection pool saturation and slow queries",
+        "Compare throughput with normal baseline"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Restart one application worker",
+          "result": "failed",
+          "note": "Errors returned under load."
+        },
+        {
+          "action": "Restore approved pool configuration and reduce slow-query pressure",
+          "result": "worked",
+          "note": "Saturation and authorization timeouts returned to baseline."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-002",
+      "started_at": "2026-10-03T09:00:00Z",
+      "ended_at": "2026-10-03T09:28:00Z",
+      "status": "closed",
+      "service": "merchant-webhooks",
+      "severity": "SEV-2",
+      "title": "Webhook delivery retries and signature rejections (historical case 1)",
+      "signal": "SIGNATURE_MISMATCH",
+      "observed_log": "WARN merchant-webhooks: receiver rejected event signature",
+      "observed_metrics": {
+        "signature_rejection_pct": 18
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Merchant registered a stale signing-key version after scheduled rotation",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Compare active signing-key version identifiers with merchant configuration",
+        "Verify timestamp and event delivery status"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Retry unchanged events",
+          "result": "failed",
+          "note": "Receiver still rejected the signature."
+        },
+        {
+          "action": "Coordinate approved signing-key configuration correction with merchant and replay affected events after verification",
+          "result": "worked",
+          "note": "Delivery succeeded on verification events."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-003",
+      "started_at": "2026-10-05T10:00:00Z",
+      "ended_at": "2026-10-05T10:31:00Z",
+      "status": "closed",
+      "service": "payout-worker",
+      "severity": "SEV-2",
+      "title": "Merchant payout status remains pending (historical case 1)",
+      "signal": "QUEUE_BACKLOG",
+      "observed_log": "WARN payout-worker: queue age above service threshold",
+      "observed_metrics": {
+        "queue_oldest_age_minutes": 43
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Payout reconciliation worker concurrency too low following a configuration change",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Inspect queue age and worker throughput",
+        "Verify recent worker configuration changes and idempotency status"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Retry individual pending status requests",
+          "result": "failed",
+          "note": "Queue age did not decrease."
+        },
+        {
+          "action": "Restore approved worker configuration and reconcile queued records with duplicate-prevention checks",
+          "result": "worked",
+          "note": "Queue drained without duplicate processing."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-004",
+      "started_at": "2026-10-07T11:00:00Z",
+      "ended_at": "2026-10-07T11:34:00Z",
+      "status": "closed",
+      "service": "checkout-ui",
+      "severity": "SEV-2",
+      "title": "Checkout page loads but payment button fails (historical case 1)",
+      "signal": "STATIC_ASSET_404",
+      "observed_log": "ERROR checkout-ui: versioned asset not found",
+      "observed_metrics": {
+        "asset_404_pct": 12
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Frontend release referenced assets no longer present in the CDN",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Compare deployed HTML asset manifest with CDN availability",
+        "Inspect release history and browser errors"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Ask users to refresh the checkout page",
+          "result": "failed",
+          "note": "Missing asset continued to return 404."
+        },
+        {
+          "action": "Restore the approved release or matching asset bundle; validate checkout in staging",
+          "result": "worked",
+          "note": "Asset requests and checkout recovered."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-005",
+      "started_at": "2026-10-13T08:00:00Z",
+      "ended_at": "2026-10-13T08:32:00Z",
+      "status": "closed",
+      "service": "payment-api",
+      "severity": "SEV-2",
+      "title": "Checkout authorization requests timing out (historical case 2)",
+      "signal": "AUTH_TIMEOUT",
+      "observed_log": "WARN payment-api: upstream connection acquisition timed out",
+      "observed_metrics": {
+        "db_pool_utilization_pct": 98
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Application database connection pool exhausted after traffic surge",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Check connection pool saturation and slow queries",
+        "Compare throughput with normal baseline"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Restart one application worker",
+          "result": "failed",
+          "note": "Errors returned under load."
+        },
+        {
+          "action": "Restore approved pool configuration and reduce slow-query pressure",
+          "result": "worked",
+          "note": "Saturation and authorization timeouts returned to baseline."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-006",
+      "started_at": "2026-10-15T09:00:00Z",
+      "ended_at": "2026-10-15T09:35:00Z",
+      "status": "closed",
+      "service": "merchant-webhooks",
+      "severity": "SEV-2",
+      "title": "Webhook delivery retries and signature rejections (historical case 2)",
+      "signal": "SIGNATURE_MISMATCH",
+      "observed_log": "WARN merchant-webhooks: receiver rejected event signature",
+      "observed_metrics": {
+        "signature_rejection_pct": 25
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Merchant registered a stale signing-key version after scheduled rotation",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Compare active signing-key version identifiers with merchant configuration",
+        "Verify timestamp and event delivery status"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Retry unchanged events",
+          "result": "failed",
+          "note": "Receiver still rejected the signature."
+        },
+        {
+          "action": "Coordinate approved signing-key configuration correction with merchant and replay affected events after verification",
+          "result": "worked",
+          "note": "Delivery succeeded on verification events."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-007",
+      "started_at": "2026-10-17T10:00:00Z",
+      "ended_at": "2026-10-17T10:38:00Z",
+      "status": "closed",
+      "service": "payout-worker",
+      "severity": "SEV-2",
+      "title": "Merchant payout status remains pending (historical case 2)",
+      "signal": "QUEUE_BACKLOG",
+      "observed_log": "WARN payout-worker: queue age above service threshold",
+      "observed_metrics": {
+        "queue_oldest_age_minutes": 57
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Payout reconciliation worker concurrency too low following a configuration change",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Inspect queue age and worker throughput",
+        "Verify recent worker configuration changes and idempotency status"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Retry individual pending status requests",
+          "result": "failed",
+          "note": "Queue age did not decrease."
+        },
+        {
+          "action": "Restore approved worker configuration and reconcile queued records with duplicate-prevention checks",
+          "result": "worked",
+          "note": "Queue drained without duplicate processing."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-008",
+      "started_at": "2026-10-19T11:00:00Z",
+      "ended_at": "2026-10-19T11:41:00Z",
+      "status": "closed",
+      "service": "checkout-ui",
+      "severity": "SEV-2",
+      "title": "Checkout page loads but payment button fails (historical case 2)",
+      "signal": "STATIC_ASSET_404",
+      "observed_log": "ERROR checkout-ui: versioned asset not found",
+      "observed_metrics": {
+        "asset_404_pct": 16
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Frontend release referenced assets no longer present in the CDN",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Compare deployed HTML asset manifest with CDN availability",
+        "Inspect release history and browser errors"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Ask users to refresh the checkout page",
+          "result": "failed",
+          "note": "Missing asset continued to return 404."
+        },
+        {
+          "action": "Restore the approved release or matching asset bundle; validate checkout in staging",
+          "result": "worked",
+          "note": "Asset requests and checkout recovered."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-009",
+      "started_at": "2026-10-25T08:00:00Z",
+      "ended_at": "2026-10-25T08:39:00Z",
+      "status": "closed",
+      "service": "payment-api",
+      "severity": "SEV-2",
+      "title": "Checkout authorization requests timing out (historical case 3)",
+      "signal": "AUTH_TIMEOUT",
+      "observed_log": "WARN payment-api: upstream connection acquisition timed out",
+      "observed_metrics": {
+        "db_pool_utilization_pct": 95
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Application database connection pool exhausted after traffic surge",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Check connection pool saturation and slow queries",
+        "Compare throughput with normal baseline"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Restart one application worker",
+          "result": "failed",
+          "note": "Errors returned under load."
+        },
+        {
+          "action": "Restore approved pool configuration and reduce slow-query pressure",
+          "result": "worked",
+          "note": "Saturation and authorization timeouts returned to baseline."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-010",
+      "started_at": "2026-10-27T09:00:00Z",
+      "ended_at": "2026-10-27T09:42:00Z",
+      "status": "closed",
+      "service": "merchant-webhooks",
+      "severity": "SEV-2",
+      "title": "Webhook delivery retries and signature rejections (historical case 3)",
+      "signal": "SIGNATURE_MISMATCH",
+      "observed_log": "WARN merchant-webhooks: receiver rejected event signature",
+      "observed_metrics": {
+        "signature_rejection_pct": 21
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Merchant registered a stale signing-key version after scheduled rotation",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Compare active signing-key version identifiers with merchant configuration",
+        "Verify timestamp and event delivery status"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Retry unchanged events",
+          "result": "failed",
+          "note": "Receiver still rejected the signature."
+        },
+        {
+          "action": "Coordinate approved signing-key configuration correction with merchant and replay affected events after verification",
+          "result": "worked",
+          "note": "Delivery succeeded on verification events."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-011",
+      "started_at": "2026-10-29T10:00:00Z",
+      "ended_at": "2026-10-29T10:45:00Z",
+      "status": "closed",
+      "service": "payout-worker",
+      "severity": "SEV-2",
+      "title": "Merchant payout status remains pending (historical case 3)",
+      "signal": "QUEUE_BACKLOG",
+      "observed_log": "WARN payout-worker: queue age above service threshold",
+      "observed_metrics": {
+        "queue_oldest_age_minutes": 49
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Payout reconciliation worker concurrency too low following a configuration change",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Inspect queue age and worker throughput",
+        "Verify recent worker configuration changes and idempotency status"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Retry individual pending status requests",
+          "result": "failed",
+          "note": "Queue age did not decrease."
+        },
+        {
+          "action": "Restore approved worker configuration and reconcile queued records with duplicate-prevention checks",
+          "result": "worked",
+          "note": "Queue drained without duplicate processing."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-012",
+      "started_at": "2026-10-31T11:00:00Z",
+      "ended_at": "2026-10-31T11:48:00Z",
+      "status": "closed",
+      "service": "checkout-ui",
+      "severity": "SEV-2",
+      "title": "Checkout page loads but payment button fails (historical case 3)",
+      "signal": "STATIC_ASSET_404",
+      "observed_log": "ERROR checkout-ui: versioned asset not found",
+      "observed_metrics": {
+        "asset_404_pct": 14
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Frontend release referenced assets no longer present in the CDN",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Compare deployed HTML asset manifest with CDN availability",
+        "Inspect release history and browser errors"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Ask users to refresh the checkout page",
+          "result": "failed",
+          "note": "Missing asset continued to return 404."
+        },
+        {
+          "action": "Restore the approved release or matching asset bundle; validate checkout in staging",
+          "result": "worked",
+          "note": "Asset requests and checkout recovered."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-013",
+      "started_at": "2026-11-06T08:00:00Z",
+      "ended_at": "2026-11-06T08:46:00Z",
+      "status": "closed",
+      "service": "payment-api",
+      "severity": "SEV-2",
+      "title": "Checkout authorization requests timing out (historical case 4)",
+      "signal": "AUTH_TIMEOUT",
+      "observed_log": "WARN payment-api: upstream connection acquisition timed out",
+      "observed_metrics": {
+        "db_pool_utilization_pct": 97
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Application database connection pool exhausted after traffic surge",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Check connection pool saturation and slow queries",
+        "Compare throughput with normal baseline"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Restart one application worker",
+          "result": "failed",
+          "note": "Errors returned under load."
+        },
+        {
+          "action": "Restore approved pool configuration and reduce slow-query pressure",
+          "result": "worked",
+          "note": "Saturation and authorization timeouts returned to baseline."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-014",
+      "started_at": "2026-11-08T09:00:00Z",
+      "ended_at": "2026-11-08T09:49:00Z",
+      "status": "closed",
+      "service": "merchant-webhooks",
+      "severity": "SEV-2",
+      "title": "Webhook delivery retries and signature rejections (historical case 4)",
+      "signal": "SIGNATURE_MISMATCH",
+      "observed_log": "WARN merchant-webhooks: receiver rejected event signature",
+      "observed_metrics": {
+        "signature_rejection_pct": 19
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Merchant registered a stale signing-key version after scheduled rotation",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Compare active signing-key version identifiers with merchant configuration",
+        "Verify timestamp and event delivery status"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Retry unchanged events",
+          "result": "failed",
+          "note": "Receiver still rejected the signature."
+        },
+        {
+          "action": "Coordinate approved signing-key configuration correction with merchant and replay affected events after verification",
+          "result": "worked",
+          "note": "Delivery succeeded on verification events."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-015",
+      "started_at": "2026-11-10T10:00:00Z",
+      "ended_at": "2026-11-10T10:52:00Z",
+      "status": "closed",
+      "service": "payout-worker",
+      "severity": "SEV-2",
+      "title": "Merchant payout status remains pending (historical case 4)",
+      "signal": "QUEUE_BACKLOG",
+      "observed_log": "WARN payout-worker: queue age above service threshold",
+      "observed_metrics": {
+        "queue_oldest_age_minutes": 38
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Payout reconciliation worker concurrency too low following a configuration change",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Inspect queue age and worker throughput",
+        "Verify recent worker configuration changes and idempotency status"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Retry individual pending status requests",
+          "result": "failed",
+          "note": "Queue age did not decrease."
+        },
+        {
+          "action": "Restore approved worker configuration and reconcile queued records with duplicate-prevention checks",
+          "result": "worked",
+          "note": "Queue drained without duplicate processing."
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-016",
+      "started_at": "2026-11-12T11:00:00Z",
+      "ended_at": "2026-11-12T11:55:00Z",
+      "status": "closed",
+      "service": "checkout-ui",
+      "severity": "SEV-2",
+      "title": "Checkout page loads but payment button fails (historical case 4)",
+      "signal": "STATIC_ASSET_404",
+      "observed_log": "ERROR checkout-ui: versioned asset not found",
+      "observed_metrics": {
+        "asset_404_pct": 20
+      },
+      "customer_impact_summary": "Two merchant accounts reported correlated symptoms in the incident window. Full population unknown.",
+      "confirmed_root_cause": "Frontend release referenced assets no longer present in the CDN",
+      "root_cause_status": "human_verified",
+      "investigation_checks": [
+        "Compare deployed HTML asset manifest with CDN availability",
+        "Inspect release history and browser errors"
+      ],
+      "resolution_attempts": [
+        {
+          "action": "Ask users to refresh the checkout page",
+          "result": "failed",
+          "note": "Missing asset continued to return 404."
+        },
+        {
+          "action": "Restore the approved release or matching asset bundle; validate checkout in staging",
+          "result": "worked",
+          "note": "Asset requests and checkout recovered."
+        }
+      ]
+    },
+    {
+      "incident_id": "LIVE-001",
+      "started_at": "2026-12-15T08:00:00Z",
+      "ended_at": null,
+      "status": "open",
+      "service": "payment-api",
+      "severity": "SEV-2",
+      "title": "Authorization timeouts during a traffic surge",
+      "signal": "AUTH_TIMEOUT",
+      "observed_log": "WARN payment-api: connection acquisition timeout",
+      "observed_metrics": {
+        "db_pool_utilization_pct": 97,
+        "gateway_latency_ms": 180
+      },
+      "customer_impact_summary": null,
+      "confirmed_root_cause": null,
+      "root_cause_status": "unverified",
+      "investigation_checks": [],
+      "resolution_attempts": []
+    },
+    {
+      "incident_id": "LIVE-002",
+      "started_at": "2026-12-15T11:00:00Z",
+      "ended_at": null,
+      "status": "open",
+      "service": "merchant-webhooks",
+      "severity": "SEV-2",
+      "title": "Merchant notification delivery rejected after integration update",
+      "signal": "SIGNATURE_MISMATCH",
+      "observed_log": "WARN merchant-webhooks: receiver rejected signature",
+      "observed_metrics": {
+        "signature_rejection_pct": 24
+      },
+      "customer_impact_summary": null,
+      "confirmed_root_cause": null,
+      "root_cause_status": "unverified",
+      "investigation_checks": [],
+      "resolution_attempts": []
+    },
+    {
+      "incident_id": "LIVE-003",
+      "started_at": "2026-12-15T14:00:00Z",
+      "ended_at": null,
+      "status": "open",
+      "service": "payment-api",
+      "severity": "SEV-2",
+      "title": "Authorization timeouts with healthy database pool",
+      "signal": "AUTH_TIMEOUT",
+      "observed_log": "WARN payment-api: gateway request deadline exceeded",
+      "observed_metrics": {
+        "db_pool_utilization_pct": 32,
+        "gateway_latency_ms": 6800
+      },
+      "customer_impact_summary": null,
+      "confirmed_root_cause": null,
+      "root_cause_status": "unverified",
+      "investigation_checks": [],
+      "resolution_attempts": []
+    },
+    {
+      "incident_id": "LIVE-004",
+      "started_at": "2026-12-15T17:00:00Z",
+      "ended_at": null,
+      "status": "open",
+      "service": "reconciliation-export",
+      "severity": "SEV-3",
+      "title": "Reconciliation export validation fails on unexpected header",
+      "signal": "EXPORT_SCHEMA_ERROR",
+      "observed_log": "ERROR reconciliation-export: unrecognized CSV field",
+      "observed_metrics": {
+        "failed_exports": 7
+      },
+      "customer_impact_summary": null,
+      "confirmed_root_cause": null,
+      "root_cause_status": "unverified",
+      "investigation_checks": [],
+      "resolution_attempts": []
+    }
+  ],
+  "tickets": [
+    {
+      "ticket_id": "T-001",
+      "reported_at": "2026-10-01T08:03:00Z",
+      "account_id": "M-001",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout payment does not complete; request times out (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-001"
+    },
+    {
+      "ticket_id": "T-002",
+      "reported_at": "2026-10-01T08:08:00Z",
+      "account_id": "M-002",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout payment does not complete; request times out (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-001"
+    },
+    {
+      "ticket_id": "T-003",
+      "reported_at": "2026-10-03T09:03:00Z",
+      "account_id": "M-003",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Order event notifications are missing; webhook returns signature error (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-002"
+    },
+    {
+      "ticket_id": "T-004",
+      "reported_at": "2026-10-03T09:08:00Z",
+      "account_id": "M-004",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Order event notifications are missing; webhook returns signature error (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-002"
+    },
+    {
+      "ticket_id": "T-005",
+      "reported_at": "2026-10-05T10:03:00Z",
+      "account_id": "M-005",
+      "service": "payout-worker",
+      "signal": "QUEUE_BACKLOG",
+      "summary": "My payout status is still pending beyond the expected window (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-003"
+    },
+    {
+      "ticket_id": "T-006",
+      "reported_at": "2026-10-05T10:08:00Z",
+      "account_id": "M-006",
+      "service": "payout-worker",
+      "signal": "QUEUE_BACKLOG",
+      "summary": "My payout status is still pending beyond the expected window (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-003"
+    },
+    {
+      "ticket_id": "T-007",
+      "reported_at": "2026-10-07T11:03:00Z",
+      "account_id": "M-007",
+      "service": "checkout-ui",
+      "signal": "STATIC_ASSET_404",
+      "summary": "Checkout loads but card payment button does not respond (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-004"
+    },
+    {
+      "ticket_id": "T-008",
+      "reported_at": "2026-10-07T11:08:00Z",
+      "account_id": "M-008",
+      "service": "checkout-ui",
+      "signal": "STATIC_ASSET_404",
+      "summary": "Checkout loads but card payment button does not respond (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-004"
+    },
+    {
+      "ticket_id": "T-009",
+      "reported_at": "2026-10-13T08:03:00Z",
+      "account_id": "M-004",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout payment does not complete; request times out (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-005"
+    },
+    {
+      "ticket_id": "T-010",
+      "reported_at": "2026-10-13T08:08:00Z",
+      "account_id": "M-005",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout payment does not complete; request times out (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-005"
+    },
+    {
+      "ticket_id": "T-011",
+      "reported_at": "2026-10-15T09:03:00Z",
+      "account_id": "M-006",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Order event notifications are missing; webhook returns signature error (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-006"
+    },
+    {
+      "ticket_id": "T-012",
+      "reported_at": "2026-10-15T09:08:00Z",
+      "account_id": "M-007",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Order event notifications are missing; webhook returns signature error (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-006"
+    },
+    {
+      "ticket_id": "T-013",
+      "reported_at": "2026-10-17T10:03:00Z",
+      "account_id": "M-008",
+      "service": "payout-worker",
+      "signal": "QUEUE_BACKLOG",
+      "summary": "My payout status is still pending beyond the expected window (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-007"
+    },
+    {
+      "ticket_id": "T-014",
+      "reported_at": "2026-10-17T10:08:00Z",
+      "account_id": "M-009",
+      "service": "payout-worker",
+      "signal": "QUEUE_BACKLOG",
+      "summary": "My payout status is still pending beyond the expected window (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-007"
+    },
+    {
+      "ticket_id": "T-015",
+      "reported_at": "2026-10-19T11:03:00Z",
+      "account_id": "M-010",
+      "service": "checkout-ui",
+      "signal": "STATIC_ASSET_404",
+      "summary": "Checkout loads but card payment button does not respond (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-008"
+    },
+    {
+      "ticket_id": "T-016",
+      "reported_at": "2026-10-19T11:08:00Z",
+      "account_id": "M-011",
+      "service": "checkout-ui",
+      "signal": "STATIC_ASSET_404",
+      "summary": "Checkout loads but card payment button does not respond (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-008"
+    },
+    {
+      "ticket_id": "T-017",
+      "reported_at": "2026-10-25T08:03:00Z",
+      "account_id": "M-007",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout payment does not complete; request times out (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-009"
+    },
+    {
+      "ticket_id": "T-018",
+      "reported_at": "2026-10-25T08:08:00Z",
+      "account_id": "M-008",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout payment does not complete; request times out (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-009"
+    },
+    {
+      "ticket_id": "T-019",
+      "reported_at": "2026-10-27T09:03:00Z",
+      "account_id": "M-009",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Order event notifications are missing; webhook returns signature error (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-010"
+    },
+    {
+      "ticket_id": "T-020",
+      "reported_at": "2026-10-27T09:08:00Z",
+      "account_id": "M-010",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Order event notifications are missing; webhook returns signature error (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-010"
+    },
+    {
+      "ticket_id": "T-021",
+      "reported_at": "2026-10-29T10:03:00Z",
+      "account_id": "M-011",
+      "service": "payout-worker",
+      "signal": "QUEUE_BACKLOG",
+      "summary": "My payout status is still pending beyond the expected window (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-011"
+    },
+    {
+      "ticket_id": "T-022",
+      "reported_at": "2026-10-29T10:08:00Z",
+      "account_id": "M-012",
+      "service": "payout-worker",
+      "signal": "QUEUE_BACKLOG",
+      "summary": "My payout status is still pending beyond the expected window (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-011"
+    },
+    {
+      "ticket_id": "T-023",
+      "reported_at": "2026-10-31T11:03:00Z",
+      "account_id": "M-001",
+      "service": "checkout-ui",
+      "signal": "STATIC_ASSET_404",
+      "summary": "Checkout loads but card payment button does not respond (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-012"
+    },
+    {
+      "ticket_id": "T-024",
+      "reported_at": "2026-10-31T11:08:00Z",
+      "account_id": "M-002",
+      "service": "checkout-ui",
+      "signal": "STATIC_ASSET_404",
+      "summary": "Checkout loads but card payment button does not respond (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-012"
+    },
+    {
+      "ticket_id": "T-025",
+      "reported_at": "2026-11-06T08:03:00Z",
+      "account_id": "M-010",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout payment does not complete; request times out (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-013"
+    },
+    {
+      "ticket_id": "T-026",
+      "reported_at": "2026-11-06T08:08:00Z",
+      "account_id": "M-011",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout payment does not complete; request times out (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-013"
+    },
+    {
+      "ticket_id": "T-027",
+      "reported_at": "2026-11-08T09:03:00Z",
+      "account_id": "M-012",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Order event notifications are missing; webhook returns signature error (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-014"
+    },
+    {
+      "ticket_id": "T-028",
+      "reported_at": "2026-11-08T09:08:00Z",
+      "account_id": "M-001",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Order event notifications are missing; webhook returns signature error (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-014"
+    },
+    {
+      "ticket_id": "T-029",
+      "reported_at": "2026-11-10T10:03:00Z",
+      "account_id": "M-002",
+      "service": "payout-worker",
+      "signal": "QUEUE_BACKLOG",
+      "summary": "My payout status is still pending beyond the expected window (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-015"
+    },
+    {
+      "ticket_id": "T-030",
+      "reported_at": "2026-11-10T10:08:00Z",
+      "account_id": "M-003",
+      "service": "payout-worker",
+      "signal": "QUEUE_BACKLOG",
+      "summary": "My payout status is still pending beyond the expected window (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-015"
+    },
+    {
+      "ticket_id": "T-031",
+      "reported_at": "2026-11-12T11:03:00Z",
+      "account_id": "M-004",
+      "service": "checkout-ui",
+      "signal": "STATIC_ASSET_404",
+      "summary": "Checkout loads but card payment button does not respond (merchant report 1)",
+      "status": "resolved",
+      "incident_id": "INC-016"
+    },
+    {
+      "ticket_id": "T-032",
+      "reported_at": "2026-11-12T11:08:00Z",
+      "account_id": "M-005",
+      "service": "checkout-ui",
+      "signal": "STATIC_ASSET_404",
+      "summary": "Checkout loads but card payment button does not respond (merchant report 2)",
+      "status": "resolved",
+      "incident_id": "INC-016"
+    },
+    {
+      "ticket_id": "T-033",
+      "reported_at": "2026-12-15T08:03:00Z",
+      "account_id": "M-001",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout authorization times out (merchant report 1)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-034",
+      "reported_at": "2026-12-15T08:08:00Z",
+      "account_id": "M-002",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout authorization times out (merchant report 2)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-035",
+      "reported_at": "2026-12-15T08:13:00Z",
+      "account_id": "M-003",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Checkout authorization times out (merchant report 3)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-036",
+      "reported_at": "2026-12-10T08:00:00Z",
+      "account_id": "M-006",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Earlier unrelated report with similar symptoms; not part of current window",
+      "status": "resolved",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-037",
+      "reported_at": "2026-12-15T08:09:00Z",
+      "account_id": "M-008",
+      "service": "account-profile",
+      "signal": "PROFILE_SAVE_ERROR",
+      "summary": "Profile settings could not be saved; unrelated to current service",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-038",
+      "reported_at": "2026-12-15T11:03:00Z",
+      "account_id": "M-004",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Webhook notification rejected with signature error (merchant report 1)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-039",
+      "reported_at": "2026-12-15T11:08:00Z",
+      "account_id": "M-005",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Webhook notification rejected with signature error (merchant report 2)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-040",
+      "reported_at": "2026-12-15T11:13:00Z",
+      "account_id": "M-006",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Webhook notification rejected with signature error (merchant report 3)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-041",
+      "reported_at": "2026-12-10T11:00:00Z",
+      "account_id": "M-009",
+      "service": "merchant-webhooks",
+      "signal": "SIGNATURE_MISMATCH",
+      "summary": "Earlier unrelated report with similar symptoms; not part of current window",
+      "status": "resolved",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-042",
+      "reported_at": "2026-12-15T11:09:00Z",
+      "account_id": "M-011",
+      "service": "account-profile",
+      "signal": "PROFILE_SAVE_ERROR",
+      "summary": "Profile settings could not be saved; unrelated to current service",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-043",
+      "reported_at": "2026-12-15T14:03:00Z",
+      "account_id": "M-007",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Payment request times out (merchant report 1)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-044",
+      "reported_at": "2026-12-15T14:08:00Z",
+      "account_id": "M-008",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Payment request times out (merchant report 2)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-045",
+      "reported_at": "2026-12-15T14:13:00Z",
+      "account_id": "M-009",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Payment request times out (merchant report 3)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-046",
+      "reported_at": "2026-12-10T14:00:00Z",
+      "account_id": "M-012",
+      "service": "payment-api",
+      "signal": "AUTH_TIMEOUT",
+      "summary": "Earlier unrelated report with similar symptoms; not part of current window",
+      "status": "resolved",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-047",
+      "reported_at": "2026-12-15T14:09:00Z",
+      "account_id": "M-002",
+      "service": "account-profile",
+      "signal": "PROFILE_SAVE_ERROR",
+      "summary": "Profile settings could not be saved; unrelated to current service",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-048",
+      "reported_at": "2026-12-15T17:03:00Z",
+      "account_id": "M-010",
+      "service": "reconciliation-export",
+      "signal": "EXPORT_SCHEMA_ERROR",
+      "summary": "Export file cannot be generated (merchant report 1)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-049",
+      "reported_at": "2026-12-15T17:08:00Z",
+      "account_id": "M-011",
+      "service": "reconciliation-export",
+      "signal": "EXPORT_SCHEMA_ERROR",
+      "summary": "Export file cannot be generated (merchant report 2)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-050",
+      "reported_at": "2026-12-15T17:13:00Z",
+      "account_id": "M-012",
+      "service": "reconciliation-export",
+      "signal": "EXPORT_SCHEMA_ERROR",
+      "summary": "Export file cannot be generated (merchant report 3)",
+      "status": "open",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-051",
+      "reported_at": "2026-12-10T17:00:00Z",
+      "account_id": "M-003",
+      "service": "reconciliation-export",
+      "signal": "EXPORT_SCHEMA_ERROR",
+      "summary": "Earlier unrelated report with similar symptoms; not part of current window",
+      "status": "resolved",
+      "incident_id": null
+    },
+    {
+      "ticket_id": "T-052",
+      "reported_at": "2026-12-15T17:09:00Z",
+      "account_id": "M-005",
+      "service": "account-profile",
+      "signal": "PROFILE_SAVE_ERROR",
+      "summary": "Profile settings could not be saved; unrelated to current service",
+      "status": "open",
+      "incident_id": null
+    }
+  ],
+  "decisions": [
+    {
+      "decision_id": "D-001",
+      "incident_id": "INC-001",
+      "action": "Notify affected merchants and review connection-pool limits before the next traffic peak",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-01T08:25:00Z"
+    },
+    {
+      "decision_id": "D-002",
+      "incident_id": "INC-002",
+      "action": "Notify affected merchant integration owners and document key-rotation checklist",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-03T09:28:00Z"
+    },
+    {
+      "decision_id": "D-003",
+      "incident_id": "INC-003",
+      "action": "Notify delayed merchants and require a reconciliation check before closure",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-05T10:31:00Z"
+    },
+    {
+      "decision_id": "D-004",
+      "incident_id": "INC-004",
+      "action": "Communicate checkout disruption and add release asset-manifest validation",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-07T11:34:00Z"
+    },
+    {
+      "decision_id": "D-005",
+      "incident_id": "INC-005",
+      "action": "Notify affected merchants and review connection-pool limits before the next traffic peak",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-13T08:32:00Z"
+    },
+    {
+      "decision_id": "D-006",
+      "incident_id": "INC-006",
+      "action": "Notify affected merchant integration owners and document key-rotation checklist",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-15T09:35:00Z"
+    },
+    {
+      "decision_id": "D-007",
+      "incident_id": "INC-007",
+      "action": "Notify delayed merchants and require a reconciliation check before closure",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-17T10:38:00Z"
+    },
+    {
+      "decision_id": "D-008",
+      "incident_id": "INC-008",
+      "action": "Communicate checkout disruption and add release asset-manifest validation",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-19T11:41:00Z"
+    },
+    {
+      "decision_id": "D-009",
+      "incident_id": "INC-009",
+      "action": "Notify affected merchants and review connection-pool limits before the next traffic peak",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-25T08:39:00Z"
+    },
+    {
+      "decision_id": "D-010",
+      "incident_id": "INC-010",
+      "action": "Notify affected merchant integration owners and document key-rotation checklist",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-27T09:42:00Z"
+    },
+    {
+      "decision_id": "D-011",
+      "incident_id": "INC-011",
+      "action": "Notify delayed merchants and require a reconciliation check before closure",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-29T10:45:00Z"
+    },
+    {
+      "decision_id": "D-012",
+      "incident_id": "INC-012",
+      "action": "Communicate checkout disruption and add release asset-manifest validation",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-10-31T11:48:00Z"
+    },
+    {
+      "decision_id": "D-013",
+      "incident_id": "INC-013",
+      "action": "Notify affected merchants and review connection-pool limits before the next traffic peak",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-11-06T08:46:00Z"
+    },
+    {
+      "decision_id": "D-014",
+      "incident_id": "INC-014",
+      "action": "Notify affected merchant integration owners and document key-rotation checklist",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-11-08T09:49:00Z"
+    },
+    {
+      "decision_id": "D-015",
+      "incident_id": "INC-015",
+      "action": "Notify delayed merchants and require a reconciliation check before closure",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-11-10T10:52:00Z"
+    },
+    {
+      "decision_id": "D-016",
+      "incident_id": "INC-016",
+      "action": "Communicate checkout disruption and add release asset-manifest validation",
+      "approval": "human_approved",
+      "reason": "Observed service degradation and verified merchant reports",
+      "recorded_at": "2026-11-12T11:55:00Z"
+    }
+  ],
+  "outcomes": [
+    {
+      "outcome_id": "O-001",
+      "incident_id": "INC-001",
+      "decision_id": "D-001",
+      "action_taken": "Restore approved pool configuration and reduce slow-query pressure",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 25,
+      "verified_at": "2026-10-01T08:25:00Z",
+      "lesson": "Check check connection pool saturation and slow queries before repeating ineffective actions; restart one application worker was not sufficient."
+    },
+    {
+      "outcome_id": "O-002",
+      "incident_id": "INC-002",
+      "decision_id": "D-002",
+      "action_taken": "Coordinate approved signing-key configuration correction with merchant and replay affected events after verification",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 28,
+      "verified_at": "2026-10-03T09:28:00Z",
+      "lesson": "Check compare active signing-key version identifiers with merchant configuration before repeating ineffective actions; retry unchanged events was not sufficient."
+    },
+    {
+      "outcome_id": "O-003",
+      "incident_id": "INC-003",
+      "decision_id": "D-003",
+      "action_taken": "Restore approved worker configuration and reconcile queued records with duplicate-prevention checks",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 31,
+      "verified_at": "2026-10-05T10:31:00Z",
+      "lesson": "Check inspect queue age and worker throughput before repeating ineffective actions; retry individual pending status requests was not sufficient."
+    },
+    {
+      "outcome_id": "O-004",
+      "incident_id": "INC-004",
+      "decision_id": "D-004",
+      "action_taken": "Restore the approved release or matching asset bundle; validate checkout in staging",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 34,
+      "verified_at": "2026-10-07T11:34:00Z",
+      "lesson": "Check compare deployed html asset manifest with cdn availability before repeating ineffective actions; ask users to refresh the checkout page was not sufficient."
+    },
+    {
+      "outcome_id": "O-005",
+      "incident_id": "INC-005",
+      "decision_id": "D-005",
+      "action_taken": "Restore approved pool configuration and reduce slow-query pressure",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 32,
+      "verified_at": "2026-10-13T08:32:00Z",
+      "lesson": "Check check connection pool saturation and slow queries before repeating ineffective actions; restart one application worker was not sufficient."
+    },
+    {
+      "outcome_id": "O-006",
+      "incident_id": "INC-006",
+      "decision_id": "D-006",
+      "action_taken": "Coordinate approved signing-key configuration correction with merchant and replay affected events after verification",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 35,
+      "verified_at": "2026-10-15T09:35:00Z",
+      "lesson": "Check compare active signing-key version identifiers with merchant configuration before repeating ineffective actions; retry unchanged events was not sufficient."
+    },
+    {
+      "outcome_id": "O-007",
+      "incident_id": "INC-007",
+      "decision_id": "D-007",
+      "action_taken": "Restore approved worker configuration and reconcile queued records with duplicate-prevention checks",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 38,
+      "verified_at": "2026-10-17T10:38:00Z",
+      "lesson": "Check inspect queue age and worker throughput before repeating ineffective actions; retry individual pending status requests was not sufficient."
+    },
+    {
+      "outcome_id": "O-008",
+      "incident_id": "INC-008",
+      "decision_id": "D-008",
+      "action_taken": "Restore the approved release or matching asset bundle; validate checkout in staging",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 41,
+      "verified_at": "2026-10-19T11:41:00Z",
+      "lesson": "Check compare deployed html asset manifest with cdn availability before repeating ineffective actions; ask users to refresh the checkout page was not sufficient."
+    },
+    {
+      "outcome_id": "O-009",
+      "incident_id": "INC-009",
+      "decision_id": "D-009",
+      "action_taken": "Restore approved pool configuration and reduce slow-query pressure",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 39,
+      "verified_at": "2026-10-25T08:39:00Z",
+      "lesson": "Check check connection pool saturation and slow queries before repeating ineffective actions; restart one application worker was not sufficient."
+    },
+    {
+      "outcome_id": "O-010",
+      "incident_id": "INC-010",
+      "decision_id": "D-010",
+      "action_taken": "Coordinate approved signing-key configuration correction with merchant and replay affected events after verification",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 42,
+      "verified_at": "2026-10-27T09:42:00Z",
+      "lesson": "Check compare active signing-key version identifiers with merchant configuration before repeating ineffective actions; retry unchanged events was not sufficient."
+    },
+    {
+      "outcome_id": "O-011",
+      "incident_id": "INC-011",
+      "decision_id": "D-011",
+      "action_taken": "Restore approved worker configuration and reconcile queued records with duplicate-prevention checks",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 45,
+      "verified_at": "2026-10-29T10:45:00Z",
+      "lesson": "Check inspect queue age and worker throughput before repeating ineffective actions; retry individual pending status requests was not sufficient."
+    },
+    {
+      "outcome_id": "O-012",
+      "incident_id": "INC-012",
+      "decision_id": "D-012",
+      "action_taken": "Restore the approved release or matching asset bundle; validate checkout in staging",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 48,
+      "verified_at": "2026-10-31T11:48:00Z",
+      "lesson": "Check compare deployed html asset manifest with cdn availability before repeating ineffective actions; ask users to refresh the checkout page was not sufficient."
+    },
+    {
+      "outcome_id": "O-013",
+      "incident_id": "INC-013",
+      "decision_id": "D-013",
+      "action_taken": "Restore approved pool configuration and reduce slow-query pressure",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 46,
+      "verified_at": "2026-11-06T08:46:00Z",
+      "lesson": "Check check connection pool saturation and slow queries before repeating ineffective actions; restart one application worker was not sufficient."
+    },
+    {
+      "outcome_id": "O-014",
+      "incident_id": "INC-014",
+      "decision_id": "D-014",
+      "action_taken": "Coordinate approved signing-key configuration correction with merchant and replay affected events after verification",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 49,
+      "verified_at": "2026-11-08T09:49:00Z",
+      "lesson": "Check compare active signing-key version identifiers with merchant configuration before repeating ineffective actions; retry unchanged events was not sufficient."
+    },
+    {
+      "outcome_id": "O-015",
+      "incident_id": "INC-015",
+      "decision_id": "D-015",
+      "action_taken": "Restore approved worker configuration and reconcile queued records with duplicate-prevention checks",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 52,
+      "verified_at": "2026-11-10T10:52:00Z",
+      "lesson": "Check inspect queue age and worker throughput before repeating ineffective actions; retry individual pending status requests was not sufficient."
+    },
+    {
+      "outcome_id": "O-016",
+      "incident_id": "INC-016",
+      "decision_id": "D-016",
+      "action_taken": "Restore the approved release or matching asset bundle; validate checkout in staging",
+      "effectiveness": "worked",
+      "verification": "Operator verified service metric recovery and sample merchant workflow after mitigation",
+      "resolution_minutes": 55,
+      "verified_at": "2026-11-12T11:55:00Z",
+      "lesson": "Check compare deployed html asset manifest with cdn availability before repeating ineffective actions; ask users to refresh the checkout page was not sufficient."
+    }
+  ]
+}
